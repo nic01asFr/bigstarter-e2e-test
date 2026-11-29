@@ -2,12 +2,9 @@ name: BigStarter Reporter
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
     paths-ignore: ['.kap/updates/**']
-  pull_request:
-    types: [closed]
-  release:
-    types: [published]
+  workflow_dispatch:
 
 jobs:
   report:
@@ -16,9 +13,25 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '20' }
-      - run: npx bigstarter report
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Generate update
+        run: |
+          mkdir -p .kap/updates
+          DATE=$(date -u +%Y-%m-%d)
+          SHA="${GITHUB_SHA:0:7}"
+          FILE=".kap/updates/${DATE}-activity-${SHA}.md"
+          {
+            echo "---"
+            echo "date: \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\""
+            echo "event_type: \"${GITHUB_EVENT_NAME}\""
+            echo "---"
+            echo
+            echo "Activity on ${GITHUB_REPOSITORY} (${GITHUB_EVENT_NAME}, ${GITHUB_REF_NAME}, ${SHA})."
+          } > "$FILE"
+          echo "Written $FILE"
+      - name: Commit update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .kap/updates/
+          git diff --cached --quiet || git commit -m "chore: add project update [skip ci]"
+          git push
