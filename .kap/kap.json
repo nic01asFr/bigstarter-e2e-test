@@ -1,0 +1,13 @@
+{
+  "name": "E2E Test",
+  "pitch": "Projet jetable pour tester BigStarter",
+  "owner": "nic01asFr",
+  "repo": "bigstarter-e2e-test",
+  "visibility": "public",
+  "tags": [
+    "e2e",
+    "test"
+  ],
+  "autonomy_level": 1,
+  "version": "0.1.0"
+}
