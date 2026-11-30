@@ -1,0 +1,19 @@
+name: claim-as-bot
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        required: true
+permissions:
+  issues: write
+jobs:
+  claim:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post a claim as the bot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "<!-- kap:claim -->
+          @github-actions[bot] is working on this request (second identity for the BigStarter coordination test)."
