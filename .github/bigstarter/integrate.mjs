@@ -127,7 +127,17 @@ export async function integrate({ event, api, now = new Date() }) {
     '_This pull request was opened by a GitHub Action with the repository token: GitHub does not run the other workflows on such a pull request. Close and reopen it to run the checks._',
   ].join('\n')
   const pr = await api('POST', `/repos/${repo}/pulls`, { title: `[volunteer] ${issue.title}`, head: branch, base: branchName, body })
-  if (pr.status !== 201) throw new Error(`cannot open the pull request (${pr.status})`)
+  if (pr.status !== 201) {
+    // Leave nothing half done: without this the branch would make every retry look "already integrated".
+    await api('DELETE', `/repos/${repo}/git/refs/heads/${branch}`)
+    if (pr.status === 403) {
+      await reply(
+        `Submission from @${login} checked, but this repository does not allow GitHub Actions to open pull requests. A maintainer must enable ` +
+          '"Allow GitHub Actions to create and approve pull requests" in Settings > Actions > General, then you can submit again. Nothing was changed in the repository.',
+      )
+    }
+    throw new Error(`cannot open the pull request (${pr.status})`)
+  }
   await api('POST', `/repos/${repo}/issues/${pr.json.number}/labels`, { labels: [VOLUNTEER_LABEL] })
   await reply(`Submission from @${login} checked and integrated as #${pr.json.number}. A maintainer will review it against the acceptance criteria.`)
   return { outcome: 'integrated', pr: pr.json.number, branch }
