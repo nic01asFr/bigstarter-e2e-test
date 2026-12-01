@@ -9,5 +9,14 @@
     "test"
   ],
   "autonomy_level": 1,
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "volunteers": {
+    "open": true,
+    "risk": "safe",
+    "delivery": [
+      "submission"
+    ],
+    "max_open_per_volunteer": 1,
+    "review": "owner"
+  }
 }
